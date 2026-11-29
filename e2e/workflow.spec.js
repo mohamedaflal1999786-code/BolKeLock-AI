@@ -61,10 +61,14 @@ test('directory search, category suggestion, optional selection and language pre
  await page.locator('#directory').getByText('AC repair and installation').click();
  await expect(page.locator('#panel').getByText('AC repair and installation')).toBeVisible();
  await page.getByRole('button',{name:/new agreement/i}).first().click();
- await page.locator('#languageMode').selectOption('en');
+ await page.locator('#languageMode').selectOption('ta');
+ await page.locator('#raw').fill('போன் சரி செய்ய ௧௫௦௦ ரூபாய் ஆகும். நாளைக்கு கொடுக்க வேண்டும்.');
  await page.locator('#languageMode').selectOption('tx');
- await page.locator('#raw').fill('Phone display replacement 1500 rupees');
+ await expect(page.locator('#raw')).toHaveValue(/phone.*1500.*naalaikku/i);
+ await expect(page.locator('#raw')).not.toHaveValue(/[\u0B80-\u0BFF]/);
+ await page.locator('#languageMode').selectOption('en');
+ await expect(page.locator('#raw')).toHaveValue(/1500/);
  await page.getByRole('button',{name:/continue/i}).click();
- await expect(page.locator('#service')).toHaveValue(/Phone display replacement/);
+ await expect(page.locator('#service')).toHaveValue(/phone/i);
  await expect(page.locator('#price')).toHaveValue('1500');
 });
