@@ -1,0 +1,10 @@
+{
+  "note": "Test-only examples. Never load as production content.",
+  "cases": [
+    {"language":"tx","text":"Naan mobile shop-ku ponen. Display change pannanum. 2500 rupees charge kekuranga.","service":"Display Replacement","price":"2500","categoryId":"electronics"},
+    {"language":"tx","text":"Bike service panna 1800 rupees, naalaikku delivery.","service":"Bike Servicing","price":"1800","categoryId":"automobile"},
+    {"language":"en","text":"Website design 10000, advance 3000.","service":"Website Design","price":"10000","advance":"3000","categoryId":"digital"},
+    {"language":"en","text":"AC repair charge 1200, spare parts extra.","service":"AC Repair","price":"1200","categoryId":"appliances","extra":"Spare parts excluded"},
+    {"language":"ta","text":"போன் display change செய்ய ௧௫௦௦ ரூபாய் ஆகும். நாளைக்கு கொடுக்க வேண்டும்.","service":"திரை மாற்றுதல்","price":"1500","categoryId":"electronics"}
+  ]
+}
