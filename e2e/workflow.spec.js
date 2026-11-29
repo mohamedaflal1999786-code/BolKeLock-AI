@@ -30,6 +30,7 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await customer.getByRole('button',{name:/continue to clarification/i}).click();
  await expect(customer.locator('#question')).toHaveValue(/Replacement parts/);
  await customer.getByRole('button',{name:/create private invitation/i}).click();
+ await expect(customer.locator('#invite')).toBeVisible();
  await expect(customer.locator('#inviteQR')).toHaveAttribute('src',/^data:image\/png;base64,/);
  const invite=await customer.locator('#invite').inputValue();
  await provider.goto(invite);

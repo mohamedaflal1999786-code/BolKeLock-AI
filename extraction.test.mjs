@@ -26,6 +26,9 @@ test('supports spoken English and Tamil number words',()=>{
  assert.equal(extractAgreement('Website design இரண்டு ஆயிரம் ரூபாய்.','ta').price,'2000');
 });
 test('extracts multiple service items without duplicating the broad category match',()=>{const r=extractAgreement('Mobile display replacement and laptop repair 4500 rupees','en');assert.deepEqual(r.serviceItems.map(x=>x.service),['Display Replacement','Computer Repair']);assert.equal(r.uncertain,false)});
+test('Tamil script in Tanglish mode maps phone repair to a concise service title',()=>{
+ const r=extractAgreement('போன் சரி செய்ய ௧௫௦௦ ரூபாய் ஆகும். நாளைக்கு கொடுக்க வேண்டும்.','tx');assert.equal(r.service,'Mobile Phone Repair');assert.equal(r.price,'1500');assert.match(r.date,/^\d{4}-\d{2}-\d{2}$/);assert.doesNotMatch(normalizeForLanguage(r.transcript,'tx'),/[\u0B80-\u0BFF]/);
+});
 test('relative tomorrow resolves against Asia/Kolkata local date',()=>{
  const r=extractDate('Bike service naalaikku delivery.');assert.match(r,/^\d{4}-\d{2}-\d{2}$/);
 });
