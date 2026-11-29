@@ -12,8 +12,9 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  const customer=await customerContext.newPage(),provider=await providerContext.newPage();
  const browserErrors=[];customer.on('pageerror',e=>browserErrors.push(e.message));customer.on('console',m=>{if(m.type()==='error')browserErrors.push(m.text())});
  await customer.goto('/');
- console.log('BKL boot check',await customer.evaluate(async()=>({start:typeof window.start,services:typeof window.BKL_SERVICES,language:typeof window.BKL_LANG,serviceStatus:await fetch('/services.js').then(r=>r.status),languageStatus:await fetch('/language.js').then(r=>r.status)})));
- await customer.getByRole('button',{name:/create an agreement/i}).click();
+ console.log('BKL boot check',await customer.evaluate(async()=>({start:typeof window.start,services:typeof window.BKL_SERVICES,language:typeof window.BKL_LANG,serviceStatus:await fetch('/services.js').then(r=>r.status),languageStatus:await fetch('/language.js').then(r=>r.status),scriptCount:document.scripts.length,appInline:Array.from(document.scripts).map(x=>[x.type,x.src,x.textContent.length]),parseCheck:(()=>{try{new Function(Array.from(document.scripts).at(-1).textContent);return 'ok'}catch(e){return e.name+': '+e.message}})()})));
+ console.log('page errors pre-click',browserErrors);
+ await customer.getByRole('button',{name:/create an agreement/i}).click();console.log('page errors post-click',browserErrors,'start',await customer.evaluate(()=>typeof window.start));
  await expect(customer.locator('.category')).toHaveCount(9);
  expect(browserErrors,`browser errors: ${browserErrors.join(' | ')}`).toEqual([]);
  await expect(customer.locator('#raw')).toHaveValue('');
