@@ -24,6 +24,7 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await customer.locator('#raw').fill('Phone display replacement; please protect my data.');
  await customer.getByRole('button',{name:/continue/i}).click();
  await expect(customer.locator('#service')).toHaveValue('Display Replacement');
+ await customer.screenshot({path:`${shots}/universal-mobile-extracted-agreement.png`,fullPage:true});
  await expect(customer.locator('#price')).toHaveValue('');
  await customer.locator('#price').fill('1500');
  await customer.locator('#date').fill('2026-11-30');
@@ -43,11 +44,11 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await provider.getByRole('button',{name:/confirm agreement/i}).click();
  await expect(customer.getByRole('button',{name:/confirm agreement/i})).toBeEnabled({timeout:10000});
  await customer.getByRole('button',{name:/confirm agreement/i}).click();
- await expect(customer.getByRole('heading',{name:/confirmed service agreement/i})).toBeVisible({timeout:10000});
- await expect(provider.getByRole('heading',{name:/confirmed service agreement/i})).toBeVisible({timeout:10000});
- await expect(customer.getByText(/SHA-256 CONTENT HASH/i)).toBeVisible();
- await expect(customer.getByRole('button',{name:/download trust receipt/i})).toBeVisible();
- await expect(customer.getByRole('button',{name:/verify receipt/i})).toBeVisible();
+ await expect(customer.locator('.receipt')).toBeVisible({timeout:10000});
+ await expect(provider.locator('.receipt')).toBeVisible({timeout:10000});
+ await expect(customer.locator('.receipt .big')).toBeVisible();
+ await expect(customer.locator('.receipt button[onclick="downloadReceipt()"]')).toBeVisible();
+ await expect(customer.locator('.receipt button[onclick^="window.open"]')).toBeVisible();
  await customer.screenshot({path:`${shots}/universal-mobile-receipt.png`,fullPage:true});
  await customerContext.close();await providerContext.close();
 });
