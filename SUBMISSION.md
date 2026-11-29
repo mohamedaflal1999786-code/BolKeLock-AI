@@ -71,4 +71,4 @@ Measure through opt-in pilot logs and short participant surveys. Report both com
 
 ## Submission portal status
 
-The official Scaler × Wispr Flow portal was checked during preparation. The visible portal entry point is [hackos.scaler.com/wispr](https://hackos.scaler.com/wispr/). The exact Round 2 cutoff time and any file-size/video rules must be read from the authenticated submission instructions before upload. No submission has been made.
+The official Scaler × Wispr Flow portal was checked during preparation. The visible portal entry point is [hackos.scaler.com/wispr](https://hackos.scaler.com/wispr/). The official public Round 2 timeline lists “29 Nov — Submit your build.” The public page does not specify a cutoff time for that build submission; its 11:59 pm IST statement applies to registration closing on 27 Nov. Round-specific upload fields and file limits are not visible on the public page and must be checked in the authenticated dashboard. No submission has been made.
