@@ -57,9 +57,9 @@ test('directory search, category suggestion, optional selection and language pre
  await expect(page.locator('.category')).toHaveCount(9);
  await page.getByRole('button',{name:/other services/i}).click();
  await page.locator('#serviceSearch').fill('AC repair');
- await expect(page.getByText('AC repair and installation')).toBeVisible();
- await page.getByText('AC repair and installation').click();
- await expect(page.getByText('AC repair and installation')).toBeVisible();
+ await expect(page.locator('#directory').getByText('AC repair and installation')).toBeVisible();
+ await page.locator('#directory').getByText('AC repair and installation').click();
+ await expect(page.locator('#panel').getByText('AC repair and installation')).toBeVisible();
  await page.getByRole('button',{name:/new agreement/i}).first().click();
  await page.locator('#languageMode').selectOption('en');
  await page.locator('#languageMode').selectOption('tx');
