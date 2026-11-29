@@ -1,3 +1,4 @@
+(function(){
 const TAXONOMY=[
 {id:'automobile',name:'Automobile & Transportation',icon:'⚙',services:['Bike repair and servicing','Car repair and servicing','Auto rickshaw repair','EV repair and servicing','Battery replacement','Tyre replacement','Vehicle painting','Car washing and detailing','Towing services','Vehicle rental'],aliases:['vehicle repair','bike','motorcycle','car','auto','tractor','வண்டி','பைக்','bike engine service']},
 {id:'electronics',name:'Mobile & Electronics',icon:'▣',services:['Mobile phone repair','Laptop repair','Desktop computer repair','Tablet repair','Smartwatch repair','Television repair','Camera repair','Printer repair','Speaker repair','Gaming console repair','CCTV installation','Data recovery'],aliases:['phone repair','mobile','electronics','laptop','phone display replacement','phone display','phone','pon','போன்','மொபைல்','mobile repair']},
@@ -24,3 +25,5 @@ const PRIMARY=[['automobile','Vehicle Repair'],['electronics','Mobile & Electron
 function searchServices(query){const q=String(query||'').trim().toLowerCase();return TAXONOMY.map(g=>{const direct=g.services.filter(x=>!q||x.toLowerCase().includes(q)||g.name.toLowerCase().includes(q));const aliasHit=!!q&&g.aliases.some(a=>a.toLowerCase().includes(q)||q.includes(a.toLowerCase()));return {...g,services:aliasHit&&direct.length===0?g.services:direct}}).filter(g=>!q||g.services.length||g.name.toLowerCase().includes(q)||g.aliases.some(a=>a.toLowerCase().includes(q)||q.includes(a.toLowerCase())))}
 function suggestCategory(text){const q=String(text||'').toLowerCase();const ranked=TAXONOMY.map(g=>({g,n:g.aliases.reduce((n,a)=>n+(q.includes(a.toLowerCase())?1:0),0)})).filter(x=>x.n).sort((a,b)=>b.n-a.n);return ranked[0]?.g||null}
 window.BKL_SERVICES={TAXONOMY,PRIMARY,searchServices,suggestCategory};
+
+})();
