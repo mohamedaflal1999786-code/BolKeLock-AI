@@ -11,8 +11,8 @@ import path from 'node:path';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,max:Number(process.env.PG_POOL_MAX||5),connectionTimeoutMillis:8000,idleTimeoutMillis:30000}):null;
-if(process.env.VERCEL&&!pool)throw new Error('DATABASE_URL is required in Vercel');
-const dir=process.env.DATA_DIR||path.join(root,'data');
+if(process.env.VERCEL&&process.env.VERCEL_ENV==='production'&&!pool)throw new Error('DATABASE_URL is required in Vercel production');
+const dir=process.env.DATA_DIR||(process.env.VERCEL?'/tmp/bolkelock-preview-data':path.join(root,'data'));
 const file=path.join(dir,'agreements.json');
 let local={};
 if(!pool){mkdirSync(dir,{recursive:true});try{local=JSON.parse(readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}}
