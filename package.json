@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node test.mjs && node universal.test.mjs",
+    "test": "node test.mjs && node universal.test.mjs && node --test extraction.test.mjs",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e",
     "migrate": "node migrate.mjs"
@@ -19,6 +19,8 @@
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "@zxing/library": "^0.23.0",
+    "pngjs": "^7.0.0"
   }
 }
