@@ -35,7 +35,7 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  const invite=await customer.locator('#invite').inputValue();
  await provider.goto(invite);
  await expect(provider.getByRole('heading',{name:/review the service request/i})).toBeVisible();
- await expect(provider.getByText(/Phone display replacement/)).toBeVisible();
+ await expect(provider.getByText('Display Replacement',{exact:true})).toBeVisible();
  await provider.locator('#reply').fill('I will back up only with your permission and use a compatible display.');
  await provider.locator('#term').fill('No customer data will be accessed without permission; compatible display replacement for ₹1500.');
  await provider.getByRole('button',{name:/review agreement/i}).click();
