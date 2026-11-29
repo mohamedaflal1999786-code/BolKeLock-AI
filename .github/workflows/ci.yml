@@ -8,10 +8,42 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bolkelock
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: bolkelock_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bolkelock -d bolkelock_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://bolkelock:ci-only-password@localhost:5432/bolkelock_test
+      CI: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node test.mjs
+          cache: npm
+      - run: npm ci
+      - run: npm run migrate
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - run: docker build -t bolkelock-ci .
+      - name: Run Docker judging mode and check health
+        run: |
+          docker run -d --name bolkelock-ci-container -p 3001:3000 bolkelock-ci
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3001/healthz > /tmp/bkl-health.json; then break; fi
+            sleep 1
+          done
+          node -e "const x=require('/tmp/bkl-health.json'); if(!x.ok||x.storage!=='local-json') process.exit(1)"
+          test "$(docker inspect --format='{{.State.Health.Status}}' bolkelock-ci-container)" = healthy
+          docker rm -f bolkelock-ci-container

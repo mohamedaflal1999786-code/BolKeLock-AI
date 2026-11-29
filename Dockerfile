@@ -3,7 +3,9 @@ WORKDIR /app
 ENV NODE_ENV=production DATA_DIR=/app/data
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
-COPY server.mjs test.mjs ./
+COPY server.mjs test.mjs index.html ./
+COPY api ./api
+COPY assets ./assets
 COPY public ./public
 RUN mkdir -p /app/data && chown -R node:node /app
 USER node

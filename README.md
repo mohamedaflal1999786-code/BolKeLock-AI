@@ -1,38 +1,37 @@
-# BolKeLock AI — Studio V4 prototype
+# BolKeLock AI — Studio V4
 
-**Good deals. Clear words.** A voice-first mutual clarification prototype for everyday service agreements, starting with motorcycle repair.
+**Good deals. Clear words.** Voice-first agreement clarification for everyday service transactions, starting with motorcycle repair.
 
-## Run locally
+## Run the no-secret judging mode
 
-Requires Node.js 22 or later. No API keys or database are required for this prototype.
-
-```sh
-node server.mjs
-```
-
-Open <http://localhost:3000>. Persistent local JSON data is written to `./data/agreements.json` (or `DATA_DIR`). The local store is single-process and is not suitable for a public multi-instance deployment.
-
-Run the included API checks:
+Requires Node.js 22+.
 
 ```sh
-node test.mjs
+npm ci
+npm start
 ```
 
-## Docker
+Open <http://localhost:3000>. Without `DATABASE_URL`, the app persists agreements in local JSON under `./data` (configurable with `DATA_DIR`). This is single-process judging mode. `docker compose up --build` runs the same workflow and stores data in a named Docker volume.
+
+## PostgreSQL mode
+
+Set `DATABASE_URL` only in a private environment variable store. Do not place the value in the repository, browser code, screenshots, or chat. Run the idempotent schema migration with `npm run migrate`, then `npm start`. When a database URL is configured, startup and database errors fail closed; the app will not switch to local JSON. The existing Neon `agreements` table is used, with parameterized SQL and revision compare-and-swap for concurrent writes.
+
+Vercel requires `DATABASE_URL`. Local JSON storage is not used there.
+
+## Tests
 
 ```sh
-docker compose up --build
+npm test
+npm run test:e2e
 ```
 
-Open <http://localhost:3000>. The named `agreements` volume persists local data. Health endpoint: `/healthz`.
+The API tests cover input validation, role separation, QR creation, stale revisions, approval reset, mutual locking, immutable receipts, hash verification, PDF output, and concurrent update conflicts. Playwright uses two isolated browser contexts for the customer and mechanic journey. CI runs these against PostgreSQL 17 and starts the Docker image to verify `/healthz`.
 
-## Prototype limits — read before presenting
+## Product behavior and limitations
 
-- This release uses a local JSON file, not Neon PostgreSQL. The Neon schema in `migrations/001.sql` is not wired to the app.
-- The mechanics invitation and two-role workflow use private bearer links, but the included UI has local-preview paths and must not be represented as a verified identity system.
-- It does not yet provide scannable QR images, a public receipt verifier, bilingual downloadable PDF generation, or a production history portal.
-- Speech recognition and synthesis depend on browser support and may send audio to a browser vendor. Tanglish transcription is not guaranteed. Text entry is available.
-- The sample agreement button is explicitly a sample; it is not stored as a real user agreement unless the user submits it.
-- Trust Receipts are records of the displayed terms and link possession. They do not prove identity, legal enforceability, or dispute outcomes.
-
-Do not deploy this prototype as a public production service until durable PostgreSQL storage, token protection, multi-session browser checks, and the listed missing flows are implemented and verified.
+- Browser speech recognition and speech synthesis are optional; availability and Tanglish accuracy depend on the browser. Text entry remains available.
+- Invitation possession identifies a link role, not a verified person.
+- The Trust Receipt records confirmed terms and provides a SHA-256 content-integrity check. It does not establish identity, legal enforceability, or dispute outcomes.
+- Public verification reveals only the receipt reference, version, confirmation time, and matching hash; it does not disclose agreement text.
+- The receipt PDF contains English and Tamil labels and terms. Tamil text uses the bundled Noto Sans Tamil font (SIL Open Font License).
