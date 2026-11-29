@@ -14,12 +14,6 @@ const dir=process.env.DATA_DIR||path.join(root,'data');
 const file=path.join(dir,'agreements.json');
 let local={};
 if(!pool){mkdirSync(dir,{recursive:true});try{local=JSON.parse(readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}}
-if(pool){await pool.query(`CREATE TABLE IF NOT EXISTS agreements (
- id text PRIMARY KEY CHECK (id ~ '^[a-f0-9]{24}$'),
- document jsonb NOT NULL CHECK (jsonb_typeof(document)='object'),
- revision bigint NOT NULL DEFAULT 1 CHECK (revision > 0),
- updated_at timestamptz NOT NULL DEFAULT now()
-)`);}
 const token=()=>randomBytes(32).toString('hex');
 const digest=x=>createHash('sha256').update(x).digest('hex');
 const safeEqual=(a,b)=>{try{return timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'))}catch{return false}};

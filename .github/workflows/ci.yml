@@ -40,10 +40,12 @@ jobs:
       - name: Run Docker judging mode and check health
         run: |
           docker run -d --name bolkelock-ci-container -p 3001:3000 bolkelock-ci
-          for i in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:3001/healthz > /tmp/bkl-health.json; then break; fi
+          for i in $(seq 1 45); do
+            status=$(docker inspect --format='{{.State.Health.Status}}' bolkelock-ci-container)
+            if [ "$status" = healthy ]; then break; fi
             sleep 1
           done
+          curl --fail --silent http://127.0.0.1:3001/healthz > /tmp/bkl-health.json || { docker logs bolkelock-ci-container; exit 1; }
           node -e "const x=require('/tmp/bkl-health.json'); if(!x.ok||x.storage!=='local-json') process.exit(1)"
-          test "$(docker inspect --format='{{.State.Health.Status}}' bolkelock-ci-container)" = healthy
+          test "$(docker inspect --format='{{.State.Health.Status}}' bolkelock-ci-container)" = healthy || { docker logs bolkelock-ci-container; exit 1; }
           docker rm -f bolkelock-ci-container
