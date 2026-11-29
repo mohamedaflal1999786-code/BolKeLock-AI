@@ -5,11 +5,12 @@ const shots='test-results/screenshots';
 
 test('universal customer and service-provider mutual confirmation on mobile',async({browser})=>{
  await mkdir(shots,{recursive:true});
+ const desktopContext=await browser.newContext({viewport:{width:1440,height:1000}});
+ const desktop=await desktopContext.newPage();await desktop.goto('/');await desktop.screenshot({path:`${shots}/universal-desktop.png`,fullPage:true});await desktopContext.close();
  const customerContext=await browser.newContext({viewport:{width:390,height:844}});
  const providerContext=await browser.newContext({viewport:{width:390,height:844}});
  const customer=await customerContext.newPage(),provider=await providerContext.newPage();
  await customer.goto('/');
- await customer.screenshot({path:`${shots}/universal-desktop.png`,fullPage:true});
  await customer.getByRole('button',{name:/create an agreement/i}).click();
  await expect(customer.locator('.category')).toHaveCount(9);
  await expect(customer.locator('#raw')).toHaveValue('');
@@ -54,6 +55,7 @@ test('directory search, category suggestion, optional selection and language pre
  await expect(page.getByText('AC repair and installation')).toBeVisible();
  await page.getByText('AC repair and installation').click();
  await expect(page.getByText('AC repair and installation')).toBeVisible();
+ await page.getByRole('button',{name:/new agreement/i}).first().click();
  await page.locator('#languageMode').selectOption('en');
  await page.locator('#languageMode').selectOption('tx');
  await page.locator('#raw').fill('Phone display replacement 1500 rupees');
