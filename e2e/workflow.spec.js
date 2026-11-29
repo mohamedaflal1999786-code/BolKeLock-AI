@@ -10,9 +10,12 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  const customerContext=await browser.newContext({viewport:{width:390,height:844}});
  const providerContext=await browser.newContext({viewport:{width:390,height:844}});
  const customer=await customerContext.newPage(),provider=await providerContext.newPage();
+ const browserErrors=[];customer.on('pageerror',e=>browserErrors.push(e.message));customer.on('console',m=>{if(m.type()==='error')browserErrors.push(m.text())});
  await customer.goto('/');
+ console.log('BKL boot check',await customer.evaluate(async()=>({start:typeof window.start,services:typeof window.BKL_SERVICES,language:typeof window.BKL_LANG,serviceStatus:await fetch('/services.js').then(r=>r.status),languageStatus:await fetch('/language.js').then(r=>r.status)})));
  await customer.getByRole('button',{name:/create an agreement/i}).click();
  await expect(customer.locator('.category')).toHaveCount(9);
+ expect(browserErrors,`browser errors: ${browserErrors.join(' | ')}`).toEqual([]);
  await expect(customer.locator('#raw')).toHaveValue('');
  await customer.screenshot({path:`${shots}/universal-mobile-capture.png`,fullPage:true});
  await customer.locator('#languageMode').selectOption('tx');
