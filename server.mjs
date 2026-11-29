@@ -78,5 +78,6 @@ export async function handler(req,res){
   await updateAgreement(a,expected);return send(res,{...publicView(a),role})
  }catch(e){if(res.headersSent){res.destroy();return}return send(res,{error:e.status?e.message:'Server error'},e.status||500)}
 }
+export default handler;
 const server=http.createServer(handler);
 if(!process.env.VERCEL)server.listen(process.env.PORT||3000,'0.0.0.0');
