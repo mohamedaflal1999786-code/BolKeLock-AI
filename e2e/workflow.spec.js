@@ -43,8 +43,8 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await provider.getByRole('button',{name:/confirm agreement/i}).click();
  await expect(customer.getByRole('button',{name:/confirm agreement/i})).toBeEnabled({timeout:10000});
  await customer.getByRole('button',{name:/confirm agreement/i}).click();
- await expect(customer.getByText(/agreement locked/i)).toBeVisible({timeout:10000});
- await expect(provider.getByText(/agreement locked/i)).toBeVisible({timeout:10000});
+ await expect(customer.getByRole('heading',{name:/confirmed service agreement/i})).toBeVisible({timeout:10000});
+ await expect(provider.getByRole('heading',{name:/confirmed service agreement/i})).toBeVisible({timeout:10000});
  await expect(customer.getByText(/SHA-256 CONTENT HASH/i)).toBeVisible();
  await expect(customer.getByRole('button',{name:/download trust receipt/i})).toBeVisible();
  await expect(customer.getByRole('button',{name:/verify receipt/i})).toBeVisible();
