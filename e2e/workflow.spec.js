@@ -23,7 +23,7 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await customer.locator('#languageMode').selectOption('tx');
  await customer.locator('#raw').fill('Phone display replacement; please protect my data.');
  await customer.getByRole('button',{name:/continue/i}).click();
- await expect(customer.locator('#service')).toHaveValue(/Phone display replacement/);
+ await expect(customer.locator('#service')).toHaveValue('Display Replacement');
  await expect(customer.locator('#price')).toHaveValue('');
  await customer.locator('#price').fill('1500');
  await customer.locator('#date').fill('2026-11-30');
@@ -45,7 +45,7 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await expect(customer.getByText(/agreement locked/i)).toBeVisible({timeout:10000});
  await expect(provider.getByText(/agreement locked/i)).toBeVisible({timeout:10000});
  await expect(customer.getByText(/SHA-256 CONTENT HASH/i)).toBeVisible();
- await expect(customer.getByRole('button',{name:/download bilingual trust receipt pdf/i})).toBeVisible();
+ await expect(customer.getByRole('button',{name:/download trust receipt/i})).toBeVisible();
  await expect(customer.getByRole('button',{name:/verify receipt/i})).toBeVisible();
  await customer.screenshot({path:`${shots}/universal-mobile-receipt.png`,fullPage:true});
  await customerContext.close();await providerContext.close();
@@ -69,6 +69,6 @@ test('directory search, category suggestion, optional selection and language pre
  await page.locator('#languageMode').selectOption('en');
  await expect(page.locator('#raw')).toHaveValue(/1500/);
  await page.getByRole('button',{name:/continue/i}).click();
- await expect(page.locator('#service')).toHaveValue(/phone/i);
+ await expect(page.locator('#service')).toHaveValue(/mobile phone repair/i);
  await expect(page.locator('#price')).toHaveValue('1500');
 });
