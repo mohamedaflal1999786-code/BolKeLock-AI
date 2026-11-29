@@ -49,3 +49,11 @@ jobs:
           node -e "const x=require('/tmp/bkl-health.json'); if(!x.ok||x.storage!=='local-json') process.exit(1)"
           test "$(docker inspect --format='{{.State.Health.Status}}' bolkelock-ci-container)" = healthy || { docker logs bolkelock-ci-container; exit 1; }
           docker rm -f bolkelock-ci-container
+
+      - name: Upload verified product screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolkelock-product-screenshots
+          path: test-results/screenshots/
+          if-no-files-found: warn
