@@ -24,7 +24,6 @@ The agreement screen shows eight primary categories and an Other Services entry.
 Requires Node.js 22 or later and Docker for container execution.
 
 ```sh
-cp .env.example .env
 # DATABASE_URL is optional. Leave it unset for persistent local JSON judging mode.
 npm ci
 npm test
