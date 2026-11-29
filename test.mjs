@@ -15,6 +15,7 @@ try{
  const payload={raw:'Bike service 2500 rupees, naalaikku delivery',service:'Motorcycle repair',price:'2500',date:'2026-11-30',question:'Ask before extra parts charges?'};
  assert.equal((await call('', '',{...payload,price:'-1'}))[0].status,400,'invalid input rejected');
  let [r,a]=await call('','',payload);assert.equal(r.status,201);assert.equal(a.customerKey.length,64);assert.equal(a.providerKey.length,64);
+ const optional=await call('','',{raw:'Website creation; review deliverables',rawOriginal:'Website creation; deliverables review',service:'Website development',price:'',date:'',question:'Can we confirm scope?',categoryId:'digital',category:'Digital & Freelance Services',language:'tx',details:{scope:'Landing page',extra:'None agreed'}});assert.equal(optional[0].status,201,'price and completion date remain optional');assert.equal(optional[1].language,'tx');assert.equal(optional[1].details.scope,'Landing page');
  const path='/'+a.id,c=a.customerKey,k=a.providerKey;
  assert.equal((await call(path,'wrong'))[0].status,403,'wrong token rejected');
  assert.equal((await call(path+'/reply',c,{version:1,reply:'Yes',term:'Ask first'}))[0].status,403,'customer cannot act as mechanic');
