@@ -69,7 +69,7 @@ export async function handler(req,res){
   const u=new URL(req.url,'http://localhost');
   if((u.pathname==='/healthz'||u.pathname==='/api/healthz')&&req.method==='GET'){if(pool)await pool.query('SELECT 1');return send(res,{ok:true,storage:pool?'postgres':'local-json'})}
   if(u.pathname==='/'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(readFileSync(path.join(root,'public/index.html')))}
-  if(['/services.js','/language.js','/extract.js'].includes(u.pathname)&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=300'});return res.end(readFileSync(path.join(root,'public',u.pathname.slice(1))))}
+  if(['/services.js','/language.js','/extract.js','/speech-session.js'].includes(u.pathname)&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=300'});return res.end(readFileSync(path.join(root,'public',u.pathname.slice(1))))}
   if(u.pathname==='/api/agreements'&&req.method==='POST'){
    const b=await body(req),customerKey=token(),providerKey=token();
    const price=typeof b.price==='string'?b.price.trim():'';const date=typeof b.date==='string'?b.date.trim():'';const language=['ta','tx','en'].includes(b.language)?b.language:'en';
