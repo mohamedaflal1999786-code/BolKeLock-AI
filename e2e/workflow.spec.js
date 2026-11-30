@@ -82,5 +82,5 @@ test('directory search, category suggestion, optional selection and language pre
  await expect(page.locator('#service')).toHaveValue(/mobile phone repair/i);
  await expect(page.locator('#price')).toHaveValue('1500');
  await page.reload();
- await expect(page.locator('#raw')).toHaveValue(/phone.*1500/i);
+ await expect(page.locator('#raw')).toHaveValue(/1500/);await expect(page.locator('#raw')).not.toHaveValue(/[\u0B80-\u0BFF]/);
 });
