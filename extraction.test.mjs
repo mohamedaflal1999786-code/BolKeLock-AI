@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import './public/services.js';
 import './public/extract.js';
+import './public/language.js';
 
 const {extractAgreement,extractAmounts,extractDate,normalizeForLanguage}=globalThis.BKL_EXTRACT;
+const {normalizeSpeech,chooseAlternative}=globalThis.BKL_LANG;
 const fixtures=JSON.parse(await readFile(new URL('./public/extract.test-fixtures.json',import.meta.url),'utf8'));
 
 test('universal extraction fixtures preserve concise service, category and quote',()=>{
@@ -37,6 +39,22 @@ test('preserves negations and conditions, never invents a warranty',()=>{
 });
 test('Tanglish normalization removes Tamil script while preserving amount and negation',()=>{
  const s=normalizeForLanguage('போன் display மாற்றம் வேண்டாம் 2500 ரூபாய்','tx');assert.doesNotMatch(s,/[\u0B80-\u0BFF]/);assert.match(s,/2500/);assert.match(s,/display/i);
+});
+test('context-aware Tanglish vocabulary correction fixes phonetic errors without global substitutions',()=>{
+ assert.equal(normalizeSpeech('Pike service panna 2500 rupees','tx'),'Bike service panna 2500 rupees');
+ assert.equal(normalizeSpeech('Bike charvice panna','tx'),'Bike Service panna');
+ assert.equal(normalizeSpeech('பைக் சர்வீஸ் ௨௫௦௦ ரூபாய்','tx'),'Bike Service 2500 roobaai');
+ assert.equal(normalizeSpeech('pike model name','tx'),'pike model name');
+ assert.equal(normalizeSpeech('pike service panna','tx','',0.2),'pike service panna');
+});
+test('recognition alternatives use service context and confidence without changing unrelated candidates',()=>{
+ const alternatives=[{transcript:'Pike charvice panna',confidence:.8},{transcript:'Bike service panna',confidence:.55}];
+ assert.equal(chooseAlternative(alternatives,'vehicle repair','tx').text,'Bike service panna');
+ assert.equal(chooseAlternative([{transcript:'pike model',confidence:.9},{transcript:'bike model',confidence:.4}],'proper model name','tx').text,'pike model');
+});
+test('Tanglish normalization preserves protected values, negation, English terms and names',()=>{
+ const text=normalizeSpeech('Nila: Pike service vendaam; 2500 rupees, 3 months warranty','tx');
+ assert.match(text,/Nila/);assert.match(text,/Bike/);assert.match(text,/vendaam/);assert.match(text,/2500/);assert.match(text,/3 months warranty/);assert.doesNotMatch(text,/[\u0B80-\u0BFF]/);
 });
 test('all 20 taxonomy groups remain available to agreement detection',()=>{
  const samples=['mobile display repair','bike service','AC cooling','plumbing','interior design','blouse stitching','salon service','wedding photo shoot','website design','tuition classes','catering food','courier delivery','tractor rental','tractor service','pet grooming','yoga class','accounting services','property maintenance','custom furniture','local handyman'];

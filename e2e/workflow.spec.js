@@ -10,6 +10,7 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  const customerContext=await browser.newContext({viewport:{width:390,height:844}});
  const providerContext=await browser.newContext({viewport:{width:390,height:844}});
  const customer=await customerContext.newPage(),provider=await providerContext.newPage();
+ await provider.addInitScript(()=>{class MockRecognition{constructor(){window.__mockRecognition=this;this.lang=''}start(){this.onstart?.()}stop(){this.onend?.()}emit(text){this.onresult?.({resultIndex:0,results:Object.assign([{0:{transcript:text,confidence:.98},isFinal:true}],{length:1})})}}window.SpeechRecognition=MockRecognition});
  const browserErrors=[];customer.on('pageerror',e=>browserErrors.push(e.message));customer.on('console',m=>{if(m.type()==='error')browserErrors.push(m.text())});
  await customer.goto('/');
  await expect.poll(()=>customer.evaluate(()=>typeof window.start)).toBe('function');
@@ -37,8 +38,15 @@ test('universal customer and service-provider mutual confirmation on mobile',asy
  await provider.goto(invite);
  await expect(provider.getByRole('heading',{name:/review the service request/i})).toBeVisible();
  await expect(provider.getByText('Display Replacement',{exact:true})).toBeVisible();
- await provider.locator('#reply').fill('I will back up only with your permission and use a compatible display.');
+ await expect(provider.locator('#mic-reply')).toBeVisible();await expect(provider.locator('#mic-term')).toBeVisible();
+ await provider.locator('#languageMode').selectOption('ta');await provider.locator('#languageMode').selectOption('tx');
+ await provider.locator('#mic-reply').click();await provider.evaluate(()=>window.__mockRecognition.emit('Compatible display dhaan.'));
+ await provider.locator('#mic-reply').click();await expect(provider.locator('#speech-status-reply')).toContainText(/Paused/);
+ await provider.locator('#mic-reply').click();await provider.evaluate(()=>window.__mockRecognition.emit('Compatible display dhaan. Three months warranty irukku.'));
+ await expect(provider.locator('#reply')).toHaveValue('Compatible display dhaan. Three months warranty irukku.');
+ await expect(provider.locator('#reply')).not.toHaveValue(/[\u0B80-\u0BFF]/);
  await provider.locator('#term').fill('No customer data will be accessed without permission; compatible display replacement for ₹1500.');
+ await provider.screenshot({path:`${shots}/provider-voice-response.png`,fullPage:true});
  await provider.getByRole('button',{name:/review agreement/i}).click();
  await expect(provider.getByText(/same service agreement/i)).toBeVisible();
  await provider.getByRole('button',{name:/confirm agreement/i}).click();
@@ -73,4 +81,6 @@ test('directory search, category suggestion, optional selection and language pre
  await page.getByRole('button',{name:/continue/i}).click();
  await expect(page.locator('#service')).toHaveValue(/mobile phone repair/i);
  await expect(page.locator('#price')).toHaveValue('1500');
+ await page.reload();
+ await expect(page.locator('#raw')).toHaveValue(/1500/);await expect(page.locator('#raw')).not.toHaveValue(/[\u0B80-\u0BFF]/);
 });
