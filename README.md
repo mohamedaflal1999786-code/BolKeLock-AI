@@ -181,9 +181,6 @@ Core local judging and service-agreement behavior do not require a paid AI key. 
 
 The initial product is designed for everyday service exchanges where spoken scope, cost and timing need clarification. A small user pilot should measure transcript preservation, correction rate for critical terms, completion rate, clarification usefulness and time to mutual confirmation before any impact or recognition-quality claims are made. These are proposed measures, not achieved results.
 
-## Hackathon context
-
-The official portal describes **India Runs on Voice** as a three-round Scaler × Wispr Flow hackathon and lists Round 2 submissions for **29 November 2026**. Check the [official portal](https://hackos.scaler.com/wispr/) and the signed-in submission page for current instructions and submission status; round-specific requirements can change. BolKeLock AI is an independent team project and does not imply endorsement, partnership certification or sponsorship by Scaler or Wispr Flow.
 
 ## Team
 
