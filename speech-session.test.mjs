@@ -7,7 +7,7 @@ vm.runInNewContext(readFileSync(new URL('./public/language.js',import.meta.url),
 vm.runInNewContext(readFileSync(new URL('./public/speech-session.js',import.meta.url),'utf8'),context);
 const {SpeechSessionController}=context.window.BKL_SPEECH;
 class FakeRecognition{constructor(){FakeRecognition.latest=this;this.starts=0;this.stops=0}start(){this.starts++;this.onstart?.()}stop(){this.stops++;this.onend?.()}}
-function setup(mode='tx'){const input={value:''},events=[];const controller=new SpeechSessionController({Recognition:FakeRecognition,getLanguage:()=>mode==='en'?'en-IN':'ta-IN',getMode:()=>mode,getTarget:()=>input,onStatus:s=>events.push(s.status),maxRestarts:2});return{controller,input,events}}
+function setup(mode='tx'){const input={value:''},events=[],original={value:''};const controller=new SpeechSessionController({Recognition:FakeRecognition,getLanguage:()=>mode==='en'?'en-IN':'ta-IN',getMode:()=>mode,getTarget:()=>input,onOriginal:(id,text)=>original.value=text,onStatus:s=>events.push(s.status),maxRestarts:2});return{controller,input,events,original}}
 function event(text,index=0,final=true,confidence=.9){return{resultIndex:index,results:Object.assign([{0:{transcript:text,confidence},isFinal:final}],{length:1})}}
 
 test('speech controller appends finalized segments and preserves the draft across pause and resume',()=>{
@@ -27,4 +27,7 @@ test('explicit clear only clears after the UI confirms; controller preserves man
 });
 test('new draft reset drops prior session state without carrying transcript into a new recording',()=>{
  const {controller,input}=setup();controller.start('raw');controller.result(event('Bike service'));controller.pause();controller.reset();input.value='';controller.start('raw');controller.result(event('Mobile display'));assert.equal(input.value,'Mobile display');controller.done();
+});
+test('corrected Tanglish stays editable while original recognition text remains separately available',()=>{
+ const {controller,input,original}=setup();controller.start('raw');controller.result(event('Pike charvice panna'));assert.equal(input.value,'Bike Service panna');assert.equal(original.value,'Pike charvice panna');controller.done();
 });
